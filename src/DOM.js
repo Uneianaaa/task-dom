@@ -5,6 +5,11 @@
   Считаем, что всегда передается тег, допускающий вставку текста в качестве своего содержимого (P, DIV, I и пр.).
 */
 export function appendToBody(tag, content, count) {
+    for (let i = 0; i < count; i += 1) {
+        const element = document.createElement(tag);
+        element.textContent = content;
+        document.body.append(element);
+    }
 }
 
 /*
@@ -14,7 +19,17 @@ export function appendToBody(tag, content, count) {
   Каждый элемент должен иметь класс вида item_n, где n - глубина вложенности элемента. (Нумерацию ведем с единицы).
   Сформированное дерево верните в качестве результата работы функции.
 */
-export function generateTree(childrenCount, level) {
+export function generateTree(childrenCount, level, currentLevel = 1) {
+    const node = document.createElement('div');
+    node.className = `item_${currentLevel}`;
+
+    if (currentLevel < level) {
+        for (let i = 0; i < childrenCount; i += 1) {
+            node.append(generateTree(childrenCount, level, currentLevel + 1));
+        }
+    }
+
+    return node;
 }
 
 /*
@@ -26,4 +41,18 @@ export function generateTree(childrenCount, level) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function replaceNodes() {
+    const tree = generateTree(2, 3);
+
+    const secondLevelNodes = tree.querySelectorAll('.item_2');
+    secondLevelNodes.forEach((node) => {
+        const section = document.createElement('section');
+        section.className = node.className;
+        // переносим всех потомков в SECTION, сохраняя структуру
+        while (node.firstChild) {
+            section.append(node.firstChild);
+        }
+        node.replaceWith(section);
+    });
+
+    return tree;
 }
